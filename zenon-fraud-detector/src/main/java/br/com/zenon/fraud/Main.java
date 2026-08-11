@@ -1,6 +1,8 @@
 package br.com.zenon.fraud;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
@@ -30,9 +32,61 @@ public class Main {
         List<Transaction> resultado;
 
         TransactionIngestor ti = new TransactionIngestor();
-        lista = ti.read("src/data/PS_20174392719_1491204439457_log.csv", 50000);
+        lista = ti.read("src/data/PS_20174392719_1491204439457_log.csv", 100000);
 
         FraudAnalyzer detective = new FraudAnalyzer(lista);
+
+        TransactionListRepository eTraList = new TransactionListRepository(lista);
+        TransactionMapRepository eTraMap = new TransactionMapRepository(lista);
+
+        boolean response;
+        Scanner sc = new Scanner(System.in);
+        String var;
+        long metric;
+
+        do {
+
+            System.out.print("Digite o nome do cliente de origem:");
+            var = sc.nextLine();
+
+            try{
+                metric = System.nanoTime();
+                Optional<Transaction> search = eTraList.getTransactionByName(var);
+                //System.out.println(search);
+                System.out.println("Demorou " + (System.nanoTime() - metric) / 1_000_000.0+ "ms para achar a transação usando Lista(Stream) \n");
+            }catch (Exception e){
+                System.out.println("Nenhuma transação encontrada partindo do cliente '" + var + "' \n");
+            }
+
+            System.out.println("Deseja realizar uma nova busca? (Y/N)");
+            response = sc.nextLine().equalsIgnoreCase("Y");
+
+            System.out.println();
+
+        } while (response);
+
+        do {
+
+            System.out.print("Digite o nome do cliente de origem:");
+            var = sc.nextLine();
+
+            try{
+                metric = System.nanoTime();
+                Optional<Transaction> search = eTraMap.findByOriginName(var);
+                //System.out.println(search);
+                System.out.println("Demorou " + (System.nanoTime() - metric) / 1_000_000.0+ "ms para achar a transação usando Map \n");
+            }catch (Exception e){
+                System.out.println("Nenhuma transação encontrada partindo do cliente '" + var + "' \n");
+            }
+
+            System.out.println("Deseja realizar uma nova busca? (Y/N)");
+            response = sc.nextLine().equalsIgnoreCase("Y");
+
+            System.out.println();
+
+        } while (response);
+
+        /*
 
         System.out.println("1. Total de Fraudes:" + detective.ManyFraud());
 
@@ -52,5 +106,7 @@ public class Main {
 
         System.out.println("5. Fraudes por Tipo:");
         detective.FraudPerTransaction().forEach((tipo, quant) -> System.out.println("-" + tipo + ": " + quant));
+        */
+
     }
 }
